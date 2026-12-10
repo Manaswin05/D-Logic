@@ -1278,7 +1278,8 @@ def run_simulation():
         # Ensure sleep is outside the lock so API requests don't block
         time.sleep(1.0)
 
-# Start simulation thread
+# Start simulation thread (auto-run for both Gunicorn/Render and local Flask)
+dlogic_sim.simulation_state['running'] = True
 simulation_thread = threading.Thread(target=run_simulation, daemon=True)
 simulation_thread.start()
 

@@ -7,6 +7,7 @@ npm install --include=dev
 npm run build
 
 echo "==> Installing Python dependencies..."
-pip install -r requirements.txt
+pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+pip install --no-cache-dir -r requirements.txt
 
 echo "==> Build complete!"

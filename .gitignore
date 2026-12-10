@@ -44,7 +44,8 @@ Docs/
 *.ppt
 *.docx
 *.doc
-
+.kiro/
+Microsoft/
 # Extra markdown docs (keep only README.md)
 D-LOGIC_README.md
 DEPLOY_CHECKLIST.md
