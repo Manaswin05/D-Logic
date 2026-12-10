@@ -187,7 +187,7 @@ flowchart LR
 ```
 
 A block is considered valid if and only if:
-$$\text{Hash}(B_i) = \text{SHA-256}\Big(\text{json}(\text{index}, \text{timestamp}, \text{data}, \text{prev\_hash}, \text{nonce})\Big) < \text{Target}(D)$$
+$$\text{Hash}(B_i) = \text{SHA-256}\Big(\text{json}(\text{index}, \text{timestamp}, \text{data}, \text{prev{\textunderscore}hash}, \text{nonce})\Big) < \text{Target}(D)$$
 where $\text{Target}(D)$ requires $D=2$ leading hexadecimal zeros (`00...`).
 
 ---
@@ -267,7 +267,7 @@ The critic value loss minimizes mean squared error:
 $$L^{\text{VF}}(\phi) = \hat{\mathbb{E}}_t \left[ \left(V_\phi(s_t) - R_t\right)^2 \right]$$
 
 Reward formulation:
-$$R(a_t) = R_{\text{base}} + \mathbb{I}_{\{\text{reroute}\}} \cdot 0.8 + \mathbb{I}_{\{\text{optimize\_speed}\}} \cdot 0.7 - \mathbb{I}_{\{\text{battery} < 20\}} \cdot 0.5 + \mathbb{I}_{\{\text{task\_complete}\}} \cdot 0.2$$
+$$R(a_t) = R_{\text{base}} + \mathbb{I}_{\{\text{reroute}\}} \cdot 0.8 + \mathbb{I}_{\{\text{optimize{\textunderscore}speed}\}} \cdot 0.7 - \mathbb{I}_{\{\text{battery} < 20\}} \cdot 0.5 + \mathbb{I}_{\{\text{task{\textunderscore}complete}\}} \cdot 0.2$$
 
 ---
 

@@ -1,6 +1,7 @@
 {
   "name": "Decentralised logistics Flee",
   "author": "Manaswin Sripatnala",
+  "co-authors": ["Soniya Pawar","Atharva Patil","Ashlesha Gosavi"],
   "version": "1.0.0",
   "private": true,
   "dependencies": {
