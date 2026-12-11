@@ -129,11 +129,27 @@ function Dashboard() {
     setCmdInput('')
 
     if (lowerCmd.includes('add') && (lowerCmd.includes('agent') || lowerCmd.includes('attribute') || lowerCmd.includes('attibute'))) {
-      setTerminalHistory(prev => [...prev, { type: 'info', text: '> Initiating new agent deployment...' }])
+      const countMatch = lowerCmd.match(/\b(\d+)\b/)
+      const count = countMatch ? parseInt(countMatch[1], 10) : 1
+      if (count < 1 || count > 200) {
+        setTerminalHistory(prev => [...prev, { type: 'error', text: '[ERROR] Agent count must be between 1 and 200.' }])
+        return
+      }
+      setTerminalHistory(prev => [...prev, {
+        type: 'info',
+        text: count > 1 ? `> Initiating deployment of ${count} new agents...` : '> Initiating new agent deployment...'
+      }])
       try {
-        const response = await axios.post('/add_agent', {})
+        const response = await axios.post('/add_agent', count > 1 ? { count } : {})
         if (response.data.status === 'success') {
-          setTerminalHistory(prev => [...prev, { type: 'success', text: `[SUCCESS] Deployed ${response.data.agent.id} into the mesh network.` }])
+          if (count === 1 && response.data.agent) {
+            setTerminalHistory(prev => [...prev, { type: 'success', text: `[SUCCESS] Deployed ${response.data.agent.id} into the mesh network.` }])
+          } else if (response.data.agents) {
+            const ids = response.data.agents.length <= 8
+              ? response.data.agents.map(a => a.id).join(', ')
+              : `${response.data.agents.slice(0, 5).map(a => a.id).join(', ')} ... (+${response.data.agents.length - 5} more)`
+            setTerminalHistory(prev => [...prev, { type: 'success', text: `[SUCCESS] Deployed ${response.data.count} agents (${ids}) into the mesh network.` }])
+          }
         }
       } catch (err) {
         setTerminalHistory(prev => [...prev, { type: 'error', text: '[ERROR] Communication failure with deployment server.' }])
@@ -283,7 +299,7 @@ function Dashboard() {
                   type="text" 
                   value={cmdInput}
                   onChange={(e) => setCmdInput(e.target.value)}
-                  placeholder='Type "add agent" or "add another attribute"...' 
+                  placeholder='Type "add agent", "add 5 agents", or "remove agent"...' 
                   style={{ flex: 1, backgroundColor: 'transparent', border: 'none', color: '#fff', outline: 'none', fontFamily: 'JetBrains Mono', fontSize: '13px' }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') handleCommandSubmit()

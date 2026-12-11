@@ -1278,7 +1278,8 @@ def run_simulation():
         # Ensure sleep is outside the lock so API requests don't block
         time.sleep(1.0)
 
-# Start simulation thread
+# Start simulation thread (auto-run for both Gunicorn/Render and local Flask)
+dlogic_sim.simulation_state['running'] = True
 simulation_thread = threading.Thread(target=run_simulation, daemon=True)
 simulation_thread.start()
 
@@ -1350,26 +1351,46 @@ def agent_details(agent_id):
 
 @app.route('/add_agent', methods=['POST'])
 def add_agent():
-    """Add a new agent to the simulation"""
-    data = request.json
-    
-    agent_id = data.get('id', f'AGENT_{random.randint(100, 999)}')
-    position = data.get('position', (random.uniform(50, 550), random.uniform(50, 550)))
-    speed = data.get('speed', random.uniform(20, 40))
-    battery = data.get('battery', random.uniform(70, 100))
-    task = data.get('task', random.choice(['delivery', 'patrol', 'rescue', 'transport', 'monitor']))
-    
-    new_agent = Agent(agent_id, position, speed, battery, task, 'idle', [], [], time.time())
-    
+    """Add one or more new agents to the simulation"""
+    data = request.json or {}
+    try:
+        count = int(data.get('count', 1))
+    except (TypeError, ValueError):
+        return jsonify({'status': 'error', 'message': 'Invalid count value'}), 400
+
+    if count < 1 or count > 200:
+        return jsonify({'status': 'error', 'message': 'count must be between 1 and 200'}), 400
+
+    created_agents = []
     with simulation_lock:
-        dlogic_sim.spatial_search.add_agent(new_agent)
-        p2p_channel.register_agent(agent_id)
+        for i in range(count):
+            agent_id = data.get('id') if (count == 1 and 'id' in data) else f'AGENT_{random.randint(100, 999)}'
+            while agent_id in dlogic_sim.spatial_search.agents:
+                agent_id = f'AGENT_{random.randint(100, 9999)}'
+            position = data.get('position', (random.uniform(50, 550), random.uniform(50, 550)))
+            speed = data.get('speed', random.uniform(20, 40))
+            battery = data.get('battery', random.uniform(70, 100))
+            task = data.get('task', random.choice(['delivery', 'patrol', 'rescue', 'transport', 'monitor']))
+
+            new_agent = Agent(agent_id, position, speed, battery, task, 'idle', [], [], time.time())
+            dlogic_sim.spatial_search.add_agent(new_agent)
+            p2p_channel.register_agent(agent_id)
+            created_agents.append(new_agent.to_dict())
+
         dlogic_sim.simulation_state['total_agents'] = len(dlogic_sim.spatial_search.agents)
-    
+
+    if count == 1:
+        return jsonify({
+            'status': 'success',
+            'message': f"Agent {created_agents[0]['id']} added successfully",
+            'agent': created_agents[0]
+        })
+
     return jsonify({
         'status': 'success',
-        'message': f'Agent {agent_id} added successfully',
-        'agent': new_agent.to_dict()
+        'message': f'{count} agents added successfully',
+        'count': len(created_agents),
+        'agents': created_agents
     })
 @app.route('/remove_agent/<agent_id>', methods=['DELETE'])
 def remove_agent(agent_id):
